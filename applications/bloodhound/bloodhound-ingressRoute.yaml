@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: bloodhound-ingressroute
+  namespace: bloodhound
+spec:
+  entryPoints:
+   - websecure
+  routes:
+    - match: "Host(`blood.chin-tech.org`)"
+      kind: Rule
+      services:
+        - name: bloodhound
+          port: 8080
+  tls:
+    secretName: bloodhound-certificate-secret

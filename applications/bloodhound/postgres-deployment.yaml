@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bloodhound-postgres
+  namespace: bloodhound
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bloodhound-postgres
+  template:
+    metadata:
+      labels:
+        app: bloodhound-postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16
+        env:
+        - name: POSTGRES_USER
+          value: bloodhound
+        - name: POSTGRES_PASSWORD
+          value: bloodhoundcommunityedition
+        - name: POSTGRES_DB
+          value: bloodhound
+        ports:
+        - containerPort: 5432
+        volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: postgres-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bloodhound-postgres
+  namespace: bloodhound
+spec:
+  selector:
+    app: bloodhound-postgres
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: 5432

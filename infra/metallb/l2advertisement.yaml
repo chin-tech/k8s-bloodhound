@@ -1,0 +1,9 @@
+# l2-advertisement.yaml
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: ip-pool-ad
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+  - first-pool # Name of your IPAddressPool

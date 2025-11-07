@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bloodhound-ingress-route
+  namespace: bloodhound
+spec:
+  # Secret names are always required.
+  secretName: bloodhound-certificate-secret
+  issuerRef:
+    name: cloudflare-cluster-issuer
+    kind: ClusterIssuer
+  commonName: blood.chin-tech.org
+  dnsNames:
+    - blood.chin-tech.org
+

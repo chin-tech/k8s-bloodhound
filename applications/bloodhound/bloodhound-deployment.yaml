@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bloodhound
+  namespace: bloodhound
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bloodhound
+  template:
+    metadata:
+      labels:
+        app: bloodhound
+    spec:
+      containers:
+      - name: bloodhound
+        image: specterops/bloodhound:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: bhe_disable_cypher_complexity_limit
+          value: "false"
+        - name: bhe_enable_cypher_mutations
+          value: "false"
+        - name: bhe_graph_query_memory_limit
+          value: "2"
+        - name: bhe_database_connection
+          value: "user=bloodhound password=bloodhoundcommunityedition dbname=bloodhound host=bloodhound-postgres"
+        - name: bhe_neo4j_connection
+          value: "neo4j://neo4j:bloodhoundcommunityedition@bloodhound-neo4j:7687/"
+        - name: bhe_recreate_default_admin
+          value: "false"
+        - name: bhe_enable_text_logger
+          value: "true"
+        - name: bhe_listen_address
+          value: "0.0.0.0:8080"
+        volumeMounts:
+        - name: config
+          mountPath: /bloodhound.config.json
+          subPath: bloodhound.config.json
+      volumes:
+      - name: config
+        configMap:
+          name: bloodhound-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bloodhound-config
+  namespace: bloodhound
+data:
+  bloodhound.config.json: |
+    {
+      "bind_addr": "0.0.0.0:8080",
+      "collectors_base_path": "/etc/bloodhound/collectors",
+      "default_admin": {
+        "password": "admin",
+        "principal_name": "admin"
+      },
+      "default_password": "admin",
+      "log_level": "INFO",
+      "log_path": "bloodhound.log",
+      "metrics_port": ":2112",
+      "recreatedefaultadmin": "admin",
+      "root_url": "http://127.0.0.1:8080",
+      "tls": {
+        "cert_file": "",
+        "key_file": ""
+      },
+      "version": 1,
+      "work_dir": "/opt/bloodhound/work"
+    }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bloodhound
+  namespace: bloodhound
+spec:
+  type: ClusterIP
+  selector:
+    app: bloodhound
+  ports:
+  - port: 8080
+    targetPort: 8080

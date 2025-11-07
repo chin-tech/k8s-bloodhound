@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bloodhound-neo4j
+  namespace: bloodhound
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bloodhound-neo4j
+  template:
+    metadata:
+      labels:
+        app: bloodhound-neo4j
+    spec:
+      containers:
+      - name: neo4j
+        image: neo4j:4.4
+        env:
+        - name: NEO4J_AUTH
+          value: neo4j/bloodhoundcommunityedition
+        - name: NEO4J_dbms_allow__upgrade
+          value: "true"
+        ports:
+        - containerPort: 7474
+        - containerPort: 7687
+        volumeMounts:
+        - name: neo4j-data
+          mountPath: /data
+      volumes:
+      - name: neo4j-data
+        persistentVolumeClaim:
+          claimName: neo4j-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bloodhound-neo4j
+  namespace: bloodhound
+spec:
+  selector:
+    app: bloodhound-neo4j
+  ports:
+  - name: http
+    port: 7474
+    targetPort: 7474
+  - name: bolt
+    port: 7687
+    targetPort: 7687

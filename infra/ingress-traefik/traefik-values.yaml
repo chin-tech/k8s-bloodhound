@@ -1,0 +1,9 @@
+entrypoints:
+  web:
+    address: ":80"
+    # New syntax for redirection:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
